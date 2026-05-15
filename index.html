@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scaffold | Paper to Build Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ececea;
+      --paper: #f6f6f3;
+      --ink: #101010;
+      --muted: #575757;
+      --line: #1c1c1c;
+      --accent: #99d87c;
+      --accent-2: #f2d74c;
+      --radius: 16px;
+      --shadow: 5px 5px 0 #111;
+      --control-h: 44px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 88% 12%, #f6f2c8 0%, transparent 18%), radial-gradient(circle at 14% 88%, #d9efca 0%, transparent 23%), var(--bg);
+      min-height: 100vh;
+    }
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .wrap { width: min(1100px, 92vw); margin: 22px auto 40px; position: relative; z-index: 1; }
+    .hero, .card { border: 2px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .hero { padding: 22px; margin-bottom: 16px; }
+    .card { padding: 16px; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.7rem, 2.2vw, 2.5rem); line-height: 1.08; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); max-width: 75ch; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .badge { border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 10px; background: #fff; font-size: 0.85rem; font-weight: 500; }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 1.1rem; }
+    .field-label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .control {
+      width: 100%;
+      height: var(--control-h);
+      border: 1.8px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font: inherit;
+      padding: 0 12px;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .control:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(153, 216, 124, 0.35);
+    }
+    .control:hover {
+      transform: translate(-1px, -1px);
+    }
+    .upload-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 8px;
+    }
+    .upload-icon,
+    .select-icon {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border: 1.6px solid var(--line);
+      border-radius: 8px;
+      background: #f8f8f6;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+    .upload-wrap input[type="file"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font: inherit;
+      color: var(--muted);
+    }
+    .upload-wrap input[type="file"]::file-selector-button {
+      border: 1.6px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-right: 10px;
+      background: #fff;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 8px;
+    }
+    .select-wrap select {
+      appearance: none;
+      border: none;
+      background: transparent;
+      width: 100%;
+      height: 100%;
+      font: inherit;
+      color: var(--ink);
+      padding-right: 22px;
+    }
+    .select-wrap::after {
+      content: "▾";
+      position: absolute;
+      right: 12px;
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 0.85rem;
+    }
+    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button { border: 2px solid var(--line); border-radius: 12px; padding: 10px 18px; font-family: inherit; font-weight: 700; cursor: pointer; background: #fff; transition: transform 0.1s; position: relative; overflow: hidden; }
+    button.primary { background: var(--accent); }
+    button:hover:not(:disabled) { transform: translate(-1px, -1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.loading { color: transparent !important; pointer-events: none; }
+    button.loading::after { content: ""; position: absolute; width: 17px; height: 17px; border: 2.5px solid var(--ink); border-top-color: transparent; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); animation: btn-spin 0.65s linear infinite; }
+    .status { margin-top: 12px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; min-height: 42px; transition: background 0.3s; }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex-shrink: 0; transition: background 0.3s; }
+    .status-dot.pulse { background: var(--accent-2); animation: dot-pulse 1s ease-in-out infinite; }
+    .status-dot.done { background: var(--accent); }
+    .status-dot.error { background: #f76767; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .out { border: 1.6px solid var(--line); border-radius: 12px; background: #fff; padding: 12px; min-height: 120px; }
+    .out h3 { margin: 0 0 8px; font-size: 0.95rem; }
+    .out ul, .out ol { margin: 0; padding-left: 20px; line-height: 1.55; }
+    .code-block { margin-top: 12px; border: 2px solid var(--line); border-radius: 14px; background: #0f1012; color: #d9ffe4; overflow: hidden; }
+    .code-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #17191d; border-bottom: 1px solid #2d3137; font-size: 0.85rem; font-family: "IBM Plex Mono", monospace; }
+    pre { margin: 0; padding: 12px; max-height: 430px; overflow: auto; font-family: "IBM Plex Mono", monospace; font-size: 0.86rem; line-height: 1.45; white-space: pre; }
+    .full { grid-column: 1 / -1; }
+    .muted { color: var(--muted); }
+    @keyframes btn-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+    @keyframes dot-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.35); } }
+    @media (max-width: 900px) { .row, .result-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Scaffold: Paper to First Commit</h1>
+      <p class="sub">Upload any CS, blockchain, or ML paper. Scaffold reads it like a senior engineer and extracts only what matters for implementation.</p>
+      <div class="badge-row">
+        <span class="badge">Core contribution in developer language</span>
+        <span class="badge">Protocol steps with code hints</span>
+        <span class="badge">Runnable starter scaffold</span>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2>Input</h2>
+        <div class="row">
+          <div>
+            <label class="field-label" for="pdfInput">Research PDF</label>
+            <div class="control upload-wrap">
+              <span class="upload-icon">↑</span>
+              <input id="pdfInput" type="file" accept="application/pdf" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="langSelect">Target Language</label>
+            <div class="control select-wrap">
+              <span class="select-icon">⌘</span>
+              <select id="langSelect">
+                <option>TypeScript</option><option>Python</option><option>Solidity</option><option>Rust</option><option>Go</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="domainSelect">Paper Domain</label>
+            <div class="control select-wrap">
+              <span class="select-icon">#</span>
+              <select id="domainSelect">
+                <option>General CS</option><option>Cryptography / ZK</option><option>Blockchain Protocol</option><option>Machine Learning</option><option>Distributed Systems</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label class="field-label" for="modelSelect">Gemini Model</label>
+          <div class="control select-wrap" style="width:auto;min-width:260px;">
+            <span class="select-icon">AI</span>
+            <select id="modelSelect">
+              <option selected>gemini-3.1-flash-lite</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="analyzeBtn" class="primary">Generate Implementation Brief</button>
+        </div>
+
+        <div class="status" id="statusBox">
+          <div class="status-dot" id="statusDot"></div>
+          <span class="status-text muted" id="statusText">Ready. Upload a PDF to begin.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Output</h2>
+        <div class="result-grid">
+          <div class="out"><h3>Core Contribution</h3><div id="coreContribution" class="muted">No output yet.</div></div>
+          <div class="out"><h3>Key Primitives</h3><ul id="keyPrimitives"><li class="muted">No output yet.</li></ul></div>
+          <div class="out"><h3>Dependency Map</h3><ul id="dependencyMap"><li class="muted">No output yet.</li></ul></div>
+          <div class="out"><h3>Protocol Steps + Code Hints</h3><ol id="protocolSteps"><li class="muted">No output yet.</li></ol></div>
+          <div class="out full"><h3>Implementation Roadmap</h3><ol id="roadmap"><li class="muted">No output yet.</li></ol></div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head"><span id="codeLabel">starter_scaffold.ts</span><button id="copyCodeBtn">Copy Code</button></div>
+          <pre id="starterCode">// Starter scaffold will appear here.</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+  <script type="module">
+    import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+
+    const MAX_CHARS = 42000;
+    const el = {
+      pdfInput: document.getElementById("pdfInput"),
+      langSelect: document.getElementById("langSelect"),
+      domainSelect: document.getElementById("domainSelect"),
+      modelSelect: document.getElementById("modelSelect"),
+      analyzeBtn: document.getElementById("analyzeBtn"),
+      statusBox: document.getElementById("statusBox"),
+      statusDot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+      coreContribution: document.getElementById("coreContribution"),
+      keyPrimitives: document.getElementById("keyPrimitives"),
+      dependencyMap: document.getElementById("dependencyMap"),
+      protocolSteps: document.getElementById("protocolSteps"),
+      roadmap: document.getElementById("roadmap"),
+      starterCode: document.getElementById("starterCode"),
+      codeLabel: document.getElementById("codeLabel"),
+      copyCodeBtn: document.getElementById("copyCodeBtn")
+    };
+
+    const extensionByLanguage = { TypeScript: "ts", Python: "py", Solidity: "sol", Rust: "rs", Go: "go" };
+
+    el.analyzeBtn.addEventListener("click", runAnalysis);
+    el.copyCodeBtn.addEventListener("click", copyCode);
+
+    function setStatus(text, tone = "neutral") {
+      const bgMap = { neutral: "#fff", work: "#fff9d6", done: "#e8f7de", error: "#ffe5e5" };
+      const dotMap = { neutral: "", work: "pulse", done: "done", error: "error" };
+      el.statusBox.style.background = bgMap[tone] || bgMap.neutral;
+      el.statusText.textContent = text;
+      el.statusDot.className = "status-dot " + (dotMap[tone] || "");
+    }
+
+    async function runAnalysis() {
+      const file = el.pdfInput.files && el.pdfInput.files[0];
+      const language = el.langSelect.value;
+      const domain = el.domainSelect.value;
+      const model = el.modelSelect.value;
+
+      if (!file) {
+        setStatus("Please upload a PDF file.", "error");
+        return;
+      }
+
+      el.analyzeBtn.classList.add("loading");
+      el.analyzeBtn.disabled = true;
+
+      try {
+        setStatus("Extracting text from PDF...", "work");
+        const paperText = await extractPdfText(file);
+        const clippedText = paperText.slice(0, MAX_CHARS);
+
+        setStatus("Calling Gemini for engineering extraction...", "work");
+        const extracted = await callGeminiProxy({ text: clippedText, language, domain, model });
+
+        setStatus("Rendering implementation brief...", "work");
+        renderOutput(extracted, language);
+        setStatus("Done. First-commit scaffold is ready.", "done");
+      } catch (err) {
+        console.error(err);
+        setStatus(`Error: ${err.message}`, "error");
+      } finally {
+        el.analyzeBtn.classList.remove("loading");
+        el.analyzeBtn.disabled = false;
+      }
+    }
+
+    async function extractPdfText(file) {
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      let text = "";
+      for (let page = 1; page <= pdf.numPages; page++) {
+        const p = await pdf.getPage(page);
+        const content = await p.getTextContent();
+        text += `\n\n[Page ${page}]\n` + content.items.map((i) => i.str).join(" ");
+      }
+      return text.trim();
+    }
+
+    function buildPrompt({ text, language, domain }) {
+      return `You are a senior engineer reading a research paper to implement it quickly.
+
+Task:
+Extract implementation-ready structure from the paper, not an academic summary.
+
+Return JSON only with this exact schema:
+{
+  "core_contribution": "string",
+  "key_primitives": ["string"],
+  "dependency_map": ["string"],
+  "protocol_steps": [
+    {"step": "string", "code_hint": "string"}
+  ],
+  "implementation_roadmap": ["string"],
+  "starter_scaffold_filename": "string",
+  "starter_scaffold_code": "string"
+}
+
+Rules:
+- Focus on build requirements and first implementation path.
+- Use concise, concrete developer language.
+- Mention likely libraries/frameworks relevant for ${language}.
+- Starter scaffold must be runnable skeleton code with TODO markers.
+- Do not use markdown fences.
+- If details are missing in paper, make explicit assumptions.
+
+Target language: ${language}
+Domain: ${domain}
+
+Paper text:
+${text}`;
+    }
+
+    async function callGeminiProxy({ text, language, domain, model }) {
+      const prompt = buildPrompt({ text, language, domain });
+
+      const response = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          body: {
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: "application/json" }
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const msg = await response.text();
+        throw new Error(`Server/Gemini error (${response.status}): ${msg}`);
+      }
+
+      const data = await response.json();
+      const textOut = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      if (!textOut) throw new Error("No text returned from Gemini.");
+
+      try {
+        return JSON.parse(textOut);
+      } catch {
+        throw new Error("Gemini did not return valid JSON. Try a shorter paper or use flash model.");
+      }
+    }
+
+    function renderList(container, items) {
+      container.innerHTML = "";
+      const safe = Array.isArray(items) && items.length ? items : ["No data returned."];
+      for (const item of safe) {
+        const li = document.createElement("li");
+        li.textContent = typeof item === "string" ? item : `${item.step || "Step"}: ${item.code_hint || ""}`;
+        container.appendChild(li);
+      }
+    }
+
+    function renderOutput(output, language) {
+      el.coreContribution.textContent = output.core_contribution || "No core contribution returned.";
+      renderList(el.keyPrimitives, output.key_primitives);
+      renderList(el.dependencyMap, output.dependency_map);
+
+      el.protocolSteps.innerHTML = "";
+      const protocol = Array.isArray(output.protocol_steps) && output.protocol_steps.length ? output.protocol_steps : [{ step: "No steps returned.", code_hint: "Try a second run." }];
+      for (const s of protocol) {
+        const li = document.createElement("li");
+        li.textContent = `${s.step} -> ${s.code_hint}`;
+        el.protocolSteps.appendChild(li);
+      }
+
+      renderList(el.roadmap, output.implementation_roadmap);
+      const ext = extensionByLanguage[language] || "txt";
+      el.codeLabel.textContent = output.starter_scaffold_filename || `starter_scaffold.${ext}`;
+      el.starterCode.textContent = output.starter_scaffold_code || "// No scaffold code returned.";
+    }
+
+    async function copyCode() {
+      const code = el.starterCode.textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        setStatus("Starter scaffold copied to clipboard.", "done");
+      } catch {
+        setStatus("Copy failed. Copy manually from code block.", "error");
+      }
+    }
+  </script>
+</body>
+</html>
